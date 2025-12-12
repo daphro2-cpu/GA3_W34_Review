@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Question Words – Vocab & Sentence Patterns Practice</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6ff;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .game-container {
+      max-width: 800px;
+      width: 100%;
+      background: #ffffff;
+      padding: 20px 24px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1 { text-align: center; margin-top: 0; }
+    #intro { font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+    .section-title { font-weight: bold; margin-bottom: 4px; }
+    #question-box {
+      margin-top: 10px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f1f5ff;
+    }
+    #question-text { font-size: 18px; margin-bottom: 10px; }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button.option-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #d0d0ff;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+    }
+    button.option-btn:hover { background: #eef3ff; }
+    button.option-btn.correct { background: #c9f7c5; border-color: #5cb85c; }
+    button.option-btn.incorrect { background: #ffd2d2; border-color: #e74c3c; }
+    button.option-btn:disabled { cursor: default; }
+
+    /* Unscramble UI */
+    .unscramble-wrap{
+      background:#ffffff;
+      border:1px solid #d0d0ff;
+      border-radius:10px;
+      padding:12px;
+      margin-bottom:10px;
+    }
+    .bank{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    button.word-btn{
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid #d0d0ff;
+      background:#ffffff;
+      cursor:pointer;
+      font-size:14px;
+    }
+    button.word-btn:hover{ background:#eef3ff; }
+    button.word-btn:disabled{ opacity:.55; cursor:default; }
+
+    .built{
+      min-height:44px;
+      border:1px dashed #c9d2ff;
+      border-radius:10px;
+      padding:10px;
+      background:#f7f9ff;
+      font-size:16px;
+      line-height:1.4;
+    }
+    .built .placeholder{ color:#8a93c8; font-size:14px; }
+    .small-note{
+      font-size:13px;
+      margin-top:8px;
+      color:#333;
+      line-height:1.45;
+    }
+
+    #feedback { min-height: 22px; font-weight: bold; margin-bottom: 6px; }
+    #progress { font-size: 14px; margin-bottom: 6px; }
+
+    .control-row { margin-top: 4px; display:flex; flex-wrap:wrap; gap:8px; }
+    .control-row button {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #4a6cff;
+      color: white;
+      font-size: 14px;
+      margin-right: 0;
+    }
+    #next-btn:disabled { background: #9aa8ff; cursor: default; }
+    #review-btn, #start-grammar-btn, #restart-btn { display: none; }
+
+    #summary {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #ddd;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .rule{
+      background:#ffffff;
+      border:1px dashed #c9d2ff;
+      padding:10px 12px;
+      border-radius:10px;
+      font-size:13px;
+      margin-top:10px;
+    }
+    .subcontrols{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+    .subcontrols button{
+      background:#6b7cff;
+      padding:7px 12px;
+      font-size:13px;
+    }
+    .subcontrols button.secondary{
+      background:#95a0ff;
+    }
+    .tag{
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      background:#e9edff;
+      color:#2b3a8a;
+      font-weight:bold;
+      font-size:12px;
+      margin-left:6px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game-container">
+    <h1>Question Words Practice</h1>
+
+    <div id="intro">
+      <p><strong>Part A – Vocabulary + Question word meaning</strong><br>
+        (A0) Vocab context: choose the meaning.<br>
+        (A1) Question words: choose the best question word for the answer type.</p>
+
+      <p><strong>Part B – Sentence patterns</strong><br>
+        Q1–Q2: choose the correct question.<br>
+        Q3–Q5: <strong>unscramble</strong> the question (build the sentence).</p>
+
+      <p>If you get a question wrong, it will come back in a review round at the end of that part.</p>
+
+      <div class="rule">
+        <strong>Golden Rule:</strong> Question word + verb + subject + rest<br>
+        Example: <em>Where do you live?</em>
+      </div>
+    </div>
+
+    <div id="status">
+      <div class="section-title" id="section-name"></div>
+      <div id="progress"></div>
+    </div>
+
+    <div id="question-box">
+      <div id="question-text"></div>
+
+      <!-- Multiple choice container -->
+      <div class="options" id="options-container"></div>
+
+      <!-- Unscramble container -->
+      <div id="unscramble-container" class="unscramble-wrap" style="display:none;">
+        <div class="small-note"><strong>Unscramble:</strong> Click the words to build the correct question.</div>
+        <div class="bank" id="word-bank"></div>
+        <div class="built" id="built-sentence">
+          <span class="placeholder">Your sentence will appear here…</span>
+        </div>
+
+        <div class="subcontrols">
+          <button id="submit-unscramble-btn" disabled>Submit</button>
+          <button class="secondary" id="undo-btn">Undo</button>
+          <button class="secondary" id="clear-btn">Clear</button>
+        </div>
+      </div>
+
+      <div id="feedback"></div>
+
+      <div class="control-row">
+        <button id="next-btn" disabled>Next question</button>
+        <button id="review-btn">Review wrong questions</button>
+        <button id="start-grammar-btn">Start Part B</button>
+        <button id="restart-btn">Play Again</button>
+      </div>
+
+      <div class="small-note" id="hint"></div>
+    </div>
+
+    <div id="summary"></div>
+  </div>
+
+<script>
+/* ---------------- Question Data ---------------- */
+
+// Part A0: Vocab Context (5 words)
+const vocabContextBase = [
+  {
+    prompt: "darling",
+    correct: "a loving name you call someone",
+    options: [
+      "a loving name you call someone",
+      "a cupboard for clothes",
+      "a place in a city",
+      "a loud sound"
+    ],
+    example: "Example: She said, “Come here, darling.”"
+  },
+  {
+    prompt: "wardrobe",
+    correct: "a tall cupboard for clothes",
+    options: [
+      "a tall cupboard for clothes",
+      "a kind of food",
+      "a place to sleep",
+      "a person who owns something"
+    ],
+    example: "Example: My jacket is in the wardrobe."
+  },
+  {
+    prompt: "reason",
+    correct: "why something happens",
+    options: [
+      "why something happens",
+      "a clock time",
+      "a person’s name",
+      "a place"
+    ],
+    example: "Example: The reason I’m late is the rain."
+  },
+  {
+    prompt: "owner",
+    correct: "the person who has it",
+    options: [
+      "the person who has it",
+      "something you buy",
+      "a time word",
+      "an action"
+    ],
+    example: "Example: The owner of the dog is Lucy."
+  },
+  {
+    prompt: "possession",
+    correct: "something you own",
+    options: [
+      "something you own",
+      "something you eat",
+      "something you hear",
+      "a clock time"
+    ],
+    example: "Example: This phone is my possession."
+  }
+];
+
+// Part A1: Question word meaning (answer type)
+const questionWordsBase = [
+  { prompt: "a person (Tom / my sister / the teacher)", correct: "Who", options: ["Who", "What", "Where", "When"] },
+  { prompt: "a place (at school / in Shanghai / at home)", correct: "Where", options: ["Where", "When", "Who", "Why"] },
+  { prompt: "a day/date/time period (yesterday / on Monday / in May)", correct: "When", options: ["When", "Where", "What", "Whose"] },
+  { prompt: "a reason (because I was tired)", correct: "Why", options: ["Why", "When", "What", "Where"] },
+  { prompt: "an object / thing (a pencil / a bag / a robot)", correct: "What", options: ["What", "Who", "When", "Why"] },
+  { prompt: "the clock time (3:30 / half past seven)", correct: "What time", options: ["What time", "When", "Where", "How old"] },
+  { prompt: "age (10 years old)", correct: "How old", options: ["How old", "How many", "What time", "Whose"] },
+  { prompt: "number of countable things (7 books / 3 apples)", correct: "How many", options: ["How many", "How much", "How old", "Why"] },
+  { prompt: "amount of uncountable things (water / money / sugar)", correct: "How much", options: ["How much", "How many", "Where", "Who"] },
+  { prompt: "owner / possession (It’s John’s.)", correct: "Whose", options: ["Whose", "Who", "What", "When"] }
+];
+
+// Part A combined (A0 + A1)
+const vocabQuestionsBase = [
+  ...vocabContextBase.map(q => ({...q, kind: "context"})),
+  ...questionWordsBase.map(q => ({...q, kind: "qword"}))
+];
+
+// Part B:
+// Q1–Q2 are multiple choice.
+// Q3–Q5 are unscramble.
+const grammarQuestionsBase = [
+  // Q1 MC
+  {
+    type: "mc",
+    prompt: "_____ (you / live) ?",
+    correct: "Where do you live?",
+    options: [
+      "Where do you live?",
+      "Where you do live?",
+      "Where are you live?",
+      "Where does you live?"
+    ],
+    tip: "Present simple → use do/does + base verb."
+  },
+  // Q2 MC
+  {
+    type: "mc",
+    prompt: "_____ (he / live) ?",
+    correct: "Where does he live?",
+    options: [
+      "Where does he live?",
+      "Where do he live?",
+      "Where is he live?",
+      "Where he does live?"
+    ],
+    tip: "He/She/It → does + base verb."
+  },
+
+  // Q3 Unscramble
+  {
+    type: "unscramble",
+    prompt: "Build a correct question (past simple):",
+    target: "Where did she go yesterday?",
+    tokens: ["Where", "did", "she", "go", "yesterday", "?"],
+    tip: "Past simple question → did + base verb."
+  },
+
+  // Q4 Unscramble
+  {
+    type: "unscramble",
+    prompt: "Build a correct question (be verb):",
+    target: "What time is it?",
+    tokens: ["What", "time", "is", "it", "?"],
+    tip: "Clock time → What time + be."
+  },
+
+  // Q5 Unscramble
+  {
+    type: "unscramble",
+    prompt: "Build a correct question (Whose + noun + be):",
+    target: "Whose bag is this?",
+    tokens: ["Whose", "bag", "is", "this", "?"],
+    tip: "Whose + noun + be."
+  }
+];
+
+/* ---------------- State ---------------- */
+let section = "vocab";       // "vocab" or "grammar"
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let wrongQuestions = [];
+let inReview = false;
+
+// For unscramble
+let built = []; // array of token objects {text, idx}
+let currentUnscramble = null;
+
+// Elements
+const sectionNameEl = document.getElementById("section-name");
+const progressEl = document.getElementById("progress");
+const questionTextEl = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("next-btn");
+const reviewBtn = document.getElementById("review-btn");
+const startGrammarBtn = document.getElementById("start-grammar-btn");
+const restartBtn = document.getElementById("restart-btn");
+const summaryEl = document.getElementById("summary");
+const hintEl = document.getElementById("hint");
+
+// Unscramble elements
+const unscrambleWrap = document.getElementById("unscramble-container");
+const wordBankEl = document.getElementById("word-bank");
+const builtEl = document.getElementById("built-sentence");
+const submitUnscrambleBtn = document.getElementById("submit-unscramble-btn");
+const undoBtn = document.getElementById("undo-btn");
+const clearBtn = document.getElementById("clear-btn");
+
+/* ---------------- Helpers ---------------- */
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function cloneAndShuffleOptions(q) {
+  return { ...q, options: shuffleArray([...q.options]) };
+}
+
+function normalizeSentence(s){
+  return s
+    .replace(/\s+/g, " ")
+    .replace(/\s+\?/g, "?")
+    .replace(/\s+\./g, ".")
+    .replace(/\s+\!/g, "!")
+    .trim()
+    .toLowerCase();
+}
+
+/* ---------------- Game Flow ---------------- */
+function startSection(sectionName, reviewMode = false) {
+  section = sectionName;
+  inReview = reviewMode;
+  currentIndex = 0;
+  score = 0;
+  feedbackEl.textContent = "";
+  summaryEl.textContent = "";
+  hintEl.textContent = "";
+
+  nextBtn.disabled = true;
+  nextBtn.style.display = "inline-block";
+  reviewBtn.style.display = "none";
+  startGrammarBtn.style.display = "none";
+  restartBtn.style.display = "none";
+
+  if (section === "vocab") {
+    sectionNameEl.textContent = reviewMode
+      ? "Part A – Vocabulary + Question Words (review mistakes)"
+      : "Part A – Vocabulary + Question Words";
+    questions = (reviewMode ? wrongQuestions : vocabQuestionsBase)
+      .map(cloneAndShuffleOptions);
+  } else {
+    sectionNameEl.textContent = reviewMode
+      ? "Part B – Sentence patterns (review mistakes)"
+      : "Part B – Sentence patterns";
+    questions = (reviewMode ? wrongQuestions : grammarQuestionsBase)
+      .map(q => q.type === "mc" ? cloneAndShuffleOptions(q) : ({...q}));
+  }
+
+  wrongQuestions = [];
+  showQuestion();
+}
+
+function showQuestion() {
+  const total = questions.length;
+  if (currentIndex >= total) { endSection(); return; }
+
+  const q = questions[currentIndex];
+  progressEl.textContent = `Question ${currentIndex + 1} of ${total}`;
+  feedbackEl.textContent = "";
+  nextBtn.disabled = true;
+
+  // Reset displays
+  optionsContainer.innerHTML = "";
+  optionsContainer.style.display = "none";
+  unscrambleWrap.style.display = "none";
+  hintEl.textContent = "";
+
+  if (section === "vocab") {
+    // A0 or A1 display
+    if (q.kind === "context") {
+      questionTextEl.textContent = `Q${currentIndex + 1}. What does “${q.prompt}” mean?`;
+      hintEl.innerHTML = q.example ? `<span class="tag">Context</span> ${q.example}` : "";
+    } else {
+      questionTextEl.textContent = `Q${currentIndex + 1}. Which question word matches: ${q.prompt}?`;
+      hintEl.textContent = "Tip: Think about the answer type (person / place / time / reason / number).";
+    }
+    optionsContainer.style.display = "flex";
+    renderMultipleChoice(q);
+    return;
+  }
+
+  // Grammar section
+  if (q.type === "mc") {
+    questionTextEl.textContent = `Q${currentIndex + 1}. Choose the correct question: ${q.prompt}`;
+    hintEl.textContent = q.tip ? ("Tip: " + q.tip) : "";
+    optionsContainer.style.display = "flex";
+    renderMultipleChoice(q);
+  } else {
+    questionTextEl.textContent = `Q${currentIndex + 1}. ${q.prompt}`;
+    hintEl.textContent = q.tip ? ("Tip: " + q.tip) : "";
+    renderUnscramble(q);
+  }
+}
+
+function renderMultipleChoice(q){
+  optionsContainer.innerHTML = "";
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = opt;
+    btn.addEventListener("click", () => handleMCAnswer(btn, q, opt));
+    optionsContainer.appendChild(btn);
+  });
+}
+
+function handleMCAnswer(buttonEl, question, chosen) {
+  const buttons = optionsContainer.querySelectorAll("button.option-btn");
+  buttons.forEach(btn => (btn.disabled = true));
+
+  const isCorrect = chosen === question.correct;
+  if (isCorrect) {
+    buttonEl.classList.add("correct");
+    feedbackEl.textContent = "Correct! Nice job!";
+    score++;
+  } else {
+    buttonEl.classList.add("incorrect");
+    feedbackEl.textContent = `Not quite. The correct answer is: "${question.correct}".`;
+    wrongQuestions.push(question);
+    buttons.forEach(btn => {
+      if (btn.textContent === question.correct) btn.classList.add("correct");
+    });
+  }
+  nextBtn.disabled = false;
+}
+
+function renderUnscramble(q){
+  unscrambleWrap.style.display = "block";
+  built = [];
+  currentUnscramble = q;
+
+  // Build shuffled word bank with stable indexes
+  const tokensWithId = q.tokens.map((t, idx) => ({text:t, idx}));
+  shuffleArray(tokensWithId);
+
+  wordBankEl.innerHTML = "";
+  tokensWithId.forEach(tk => {
+    const b = document.createElement("button");
+    b.className = "word-btn";
+    b.textContent = tk.text;
+    b.dataset.idx = tk.idx;
+    b.addEventListener("click", () => pickToken(b, tk));
+    wordBankEl.appendChild(b);
+  });
+
+  updateBuiltDisplay();
+  submitUnscrambleBtn.disabled = true;
+}
+
+function pickToken(buttonEl, tk){
+  if (buttonEl.disabled) return;
+  built.push({text: tk.text, idx: tk.idx});
+  buttonEl.disabled = true;
+  updateBuiltDisplay();
+  submitUnscrambleBtn.disabled = built.length !== currentUnscramble.tokens.length;
+}
+
+function updateBuiltDisplay(){
+  if (built.length === 0){
+    builtEl.innerHTML = `<span class="placeholder">Your sentence will appear here…</span>`;
+    return;
+  }
+  let s = built.map(x => x.text).join(" ");
+  s = s.replace(/\s+\?/g, "?");
+  builtEl.textContent = s;
+}
+
+function undoBuilt(){
+  if (!currentUnscramble || built.length === 0) return;
+  const last = built.pop();
+  const btns = wordBankEl.querySelectorAll("button.word-btn");
+  btns.forEach(b => {
+    if (Number(b.dataset.idx) === last.idx) b.disabled = false;
+  });
+  updateBuiltDisplay();
+  submitUnscrambleBtn.disabled = built.length !== currentUnscramble.tokens.length;
+  feedbackEl.textContent = "";
+  nextBtn.disabled = true;
+}
+
+function clearBuilt(){
+  if (!currentUnscramble) return;
+  built = [];
+  const btns = wordBankEl.querySelectorAll("button.word-btn");
+  btns.forEach(b => b.disabled = false);
+  updateBuiltDisplay();
+  submitUnscrambleBtn.disabled = true;
+  feedbackEl.textContent = "";
+  nextBtn.disabled = true;
+}
+
+function submitUnscramble(){
+  if (!currentUnscramble) return;
+
+  // disable bank buttons
+  const btns = wordBankEl.querySelectorAll("button.word-btn");
+  btns.forEach(b => b.disabled = true);
+
+  const student = normalizeSentence(builtEl.textContent || "");
+  const target = normalizeSentence(currentUnscramble.target);
+
+  if (student === target){
+    feedbackEl.textContent = "Correct! Nice job!";
+    score++;
+  } else {
+    feedbackEl.textContent = `Not quite. The correct answer is: "${currentUnscramble.target}".`;
+    wrongQuestions.push(currentUnscramble);
+  }
+
+  nextBtn.disabled = false;
+  submitUnscrambleBtn.disabled = true;
+}
+
+/* ---------------- End Section ---------------- */
+function endSection() {
+  optionsContainer.innerHTML = "";
+  questionTextEl.textContent = "";
+  feedbackEl.textContent = "";
+  hintEl.textContent = "";
+  optionsContainer.style.display = "none";
+  unscrambleWrap.style.display = "none";
+
+  nextBtn.style.display = "none";
+  reviewBtn.style.display = "none";
+  startGrammarBtn.style.display = "none";
+  restartBtn.style.display = "none";
+
+  const total = questions.length;
+
+  if (!inReview && wrongQuestions.length > 0) {
+    summaryEl.innerHTML =
+      `<p>You answered ${score} out of ${total} correctly.</p>
+       <p>You still have ${wrongQuestions.length} question(s) to review.</p>
+       <p>Click “Review wrong questions” to try those again.</p>`;
+    reviewBtn.style.display = "inline-block";
+  } else {
+    if (section === "vocab") {
+      summaryEl.innerHTML =
+        `<p>Part A finished! Final score: ${score} out of ${total}.</p>
+         <p>Click “Start Part B” to practise sentence patterns.</p>`;
+      startGrammarBtn.style.display = "inline-block";
+    } else {
+      summaryEl.innerHTML =
+        `<p>Part B finished! Final score: ${score} out of ${total}.</p>
+         <p>Great work! You practised vocabulary, question words, and correct question sentence patterns.</p>`;
+      restartBtn.style.display = "inline-block";
+    }
+  }
+}
+
+/* ---------------- Button Events ---------------- */
+nextBtn.addEventListener("click", () => {
+  currentIndex++;
+  showQuestion();
+});
+reviewBtn.addEventListener("click", () => {
+  startSection(section, true);
+});
+startGrammarBtn.addEventListener("click", () => {
+  startSection("grammar", false);
+});
+restartBtn.addEventListener("click", () => {
+  startSection("vocab", false);
+});
+
+submitUnscrambleBtn.addEventListener("click", submitUnscramble);
+undoBtn.addEventListener("click", undoBuilt);
+clearBtn.addEventListener("click", clearBuilt);
+
+/* ---------------- Start Game ---------------- */
+startSection("vocab", false);
+</script>
+</body>
+</html>
